@@ -1,0 +1,191 @@
+openapi: 3.0.3
+info:
+  title: API REST – Gestion des cours universitaires
+  version: 1.0.0
+  description: |
+    TP Services Web (M1 Informatique, Université Joseph Ki-Zerbo).
+
+    API REST de gestion de cours : CRUD complet, PUT (remplacement complet) vs
+    PATCH (JSON Patch RFC 6902 et JSON Merge Patch RFC 7396), erreurs JSON
+    standardisées, validation métier et pagination.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Cours
+paths:
+  /api/cours:
+    get:
+      tags: [Cours]
+      summary: Lister les cours
+      description: |
+        Retourne un tableau de cours. Les métadonnées de pagination sont
+        renvoyées dans les en-têtes `X-Total-Count`, `X-Total-Pages`, `X-Page`,
+        `X-Page-Size` et `Link` (rel first/prev/next/last).
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+        - { name: actif, in: query, description: Filtre sur le statut, schema: { type: boolean } }
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Total-Count: { schema: { type: integer }, description: Nombre total de cours (après filtre) }
+            X-Total-Pages: { schema: { type: integer } }
+            Link: { schema: { type: string }, description: Liens de navigation (RFC 8288) }
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Cours' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    post:
+      tags: [Cours]
+      summary: Créer un cours
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CoursInput' }
+            example: { titre: Architecture Logicielle, enseignant: Dr. Somda, volumeHoraire: 24, actif: true }
+      responses:
+        '201':
+          description: Créé
+          headers:
+            Location: { schema: { type: string }, description: URI du cours créé }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cours' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+  /api/cours/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      tags: [Cours]
+      summary: Lire un cours
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cours' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Cours]
+      summary: Modifier un cours (remplacement complet)
+      description: Tous les champs doivent être fournis. L'`id` du corps est facultatif mais doit correspondre à celui de l'URI.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CoursPut' }
+            example: { id: 1, titre: Services Web Avancés, enseignant: Dr. Somda, volumeHoraire: 36, actif: true }
+      responses:
+        '200':
+          description: Cours remplacé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cours' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+    patch:
+      tags: [Cours]
+      summary: Modifier partiellement un cours
+      description: |
+        Deux formats acceptés selon le `Content-Type` :
+        - `application/json-patch+json` : JSON Patch (RFC 6902), tableau d'opérations ;
+        - `application/merge-patch+json` : JSON Merge Patch (RFC 7396), objet partiel.
+
+        Le cours obtenu doit rester valide. L'`id` ne peut pas être modifié.
+      requestBody:
+        required: true
+        content:
+          application/json-patch+json:
+            schema:
+              type: array
+              items: { $ref: '#/components/schemas/PatchOperation' }
+            example:
+              - { op: replace, path: /volumeHoraire, value: 40 }
+              - { op: replace, path: /actif, value: false }
+          application/merge-patch+json:
+            schema: { type: object }
+            example: { volumeHoraire: 40, actif: false }
+      responses:
+        '200':
+          description: Cours modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cours' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Une opération `test` du JSON Patch a échoué
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+    delete:
+      tags: [Cours]
+      summary: Supprimer un cours
+      responses:
+        '204': { description: Supprimé (pas de contenu) }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  schemas:
+    CoursInput:
+      type: object
+      additionalProperties: false
+      required: [titre, enseignant, volumeHoraire, actif]
+      properties:
+        titre: { type: string, minLength: 1, maxLength: 200 }
+        enseignant: { type: string, minLength: 1, maxLength: 200 }
+        volumeHoraire: { type: integer, minimum: 1, description: Doit être > 0 (règle métier) }
+        actif: { type: boolean }
+    CoursPut:
+      allOf:
+        - $ref: '#/components/schemas/CoursInput'
+        - type: object
+          properties:
+            id: { type: integer, description: Facultatif, doit égaler l'id de l'URI }
+    Cours:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        titre: { type: string, example: Services Web }
+        enseignant: { type: string, example: Dr. Somda }
+        volumeHoraire: { type: integer, example: 30 }
+        actif: { type: boolean, example: true }
+    PatchOperation:
+      type: object
+      required: [op, path]
+      properties:
+        op: { type: string, enum: [add, remove, replace, move, copy, test] }
+        path: { type: string, example: /volumeHoraire }
+        from: { type: string }
+        value: {}
+    Error:
+      type: object
+      required: [error, timestamp]
+      properties:
+        error: { type: string, example: Cours non trouvé }
+        timestamp: { type: string, example: '2026-02-20T10:30:00' }
+        details: { type: array, items: { type: string } }
+  responses:
+    BadRequest:
+      description: Requête invalide (JSON mal formé, validation, paramètre incorrect)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: 'JSON invalide : le corps de la requête est mal formé', timestamp: '2026-02-20T10:30:00' }
+    NotFound:
+      description: Cours inexistant
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Cours non trouvé, timestamp: '2026-02-20T10:30:00' }
+    UnsupportedMediaType:
+      description: Content-Type non supporté
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }

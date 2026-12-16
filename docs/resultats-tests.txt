@@ -1,0 +1,38 @@
+  ✔ POST /api/cours crée un cours -> 201 + Location
+  ✔ GET /api/cours liste les cours -> 200
+  ✔ GET /api/cours/1 lit un cours -> 200
+✔ Partie 2 – Consommation (POST, GET)
+  ✔ PUT remplace complètement le cours -> 200
+  ✔ PUT avec un champ manquant -> 400
+  ✔ PUT avec un id de corps différent de l'URI -> 400
+  ✔ PATCH JSON Patch (RFC 6902) ne modifie que les champs ciblés -> 200
+  ✔ PATCH JSON Merge Patch (RFC 7396) -> 200
+  ✔ PATCH avec Content-Type application/json -> 415
+  ✔ PATCH sur /id interdit -> 400
+  ✔ PATCH avec opération mal formée -> 400
+  ✔ PATCH : échec d'une opération test -> 409
+  ✔ PATCH qui supprime un champ obligatoire -> 400
+✔ Partie 3 – PUT vs PATCH
+  ✔ Ressource inexistante -> 404 + message JSON standard
+  ✔ PUT / PATCH / DELETE sur cours inexistant -> 404
+  ✔ JSON invalide -> 400
+  ✔ Suppression réussie -> 204 sans corps, puis 404
+  ✔ Identifiant non numérique -> 400
+  ✔ Route inconnue -> 404 JSON
+  ✔ POST sans Content-Type JSON -> 415
+✔ Partie 4 – Codes HTTP et erreurs
+  ✔ volumeHoraire = 0 refusé -> 400
+  ✔ volumeHoraire = -5 refusé -> 400
+  ✔ volumeHoraire = 12.5 refusé -> 400
+  ✔ volumeHoraire = "30" refusé -> 400
+  ✔ PATCH volumeHoraire = 0 refusé -> 400, cours inchangé
+  ✔ Champs obligatoires, types et champs inconnus contrôlés
+✔ Partie 5 – Bonus : validation métier
+  ✔ page 2, taille 10 -> 10 éléments + en-têtes
+  ✔ dernière page partielle
+  ✔ filtre actif=false
+  ✔ paramètres invalides -> 400
+✔ Partie 5 – Bonus : pagination
+ℹ tests 30
+ℹ pass 30
+ℹ fail 0

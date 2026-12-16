@@ -1,0 +1,209 @@
+
+
+==================== 2.1 POST - Création d'un cours (201 Created) ====================
+$ curl -s -i -X POST "http://localhost:3000/api/cours" -H "Content-Type: application/json" -d '{"titre":"Architecture Logicielle","enseignant":"Dr. Somda","volumeHoraire":24,"actif":true}'
+HTTP/1.1 201 Created
+Location: /api/cours/4
+Content-Type: application/json; charset=utf-8
+Content-Length: 120
+
+{
+  "id": 4,
+  "titre": "Architecture Logicielle",
+  "enseignant": "Dr. Somda",
+  "volumeHoraire": 24,
+  "actif": true
+}
+
+==================== 2.2 GET - Liste des cours (200 OK) ====================
+$ curl -s -i http://localhost:3000/api/cours
+HTTP/1.1 200 OK
+X-Total-Count: 4
+X-Total-Pages: 1
+X-Page: 1
+X-Page-Size: 10
+Link: </api/cours?size=10&page=1>; rel="first", </api/cours?size=10&page=1>; rel="last"
+Content-Type: application/json; charset=utf-8
+Content-Length: 546
+
+[
+  {
+    "id": 1,
+    "titre": "Services Web",
+    "enseignant": "Dr. Somda",
+    "volumeHoraire": 30,
+    "actif": true
+  },
+  {
+    "id": 2,
+    "titre": "Bases de données avancées",
+    "enseignant": "Dr. Ouédraogo",
+    "volumeHoraire": 36,
+    "actif": true
+  },
+  {
+    "id": 3,
+    "titre": "Systèmes distribués",
+    "enseignant": "Dr. Sawadogo",
+    "volumeHoraire": 24,
+    "actif": false
+  },
+  {
+    "id": 4,
+    "titre": "Architecture Logicielle",
+    "enseignant": "Dr. Somda",
+    "volumeHoraire": 24,
+    "actif": true
+  }
+]
+
+==================== GET - Lecture d'un cours (200 OK) ====================
+$ curl -s -i http://localhost:3000/api/cours/1
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 109
+
+{
+  "id": 1,
+  "titre": "Services Web",
+  "enseignant": "Dr. Somda",
+  "volumeHoraire": 30,
+  "actif": true
+}
+
+==================== 3. PUT - Remplacement complet (200 OK) ====================
+$ curl -s -i -X PUT "http://localhost:3000/api/cours/1" -H "Content-Type: application/json" -d '{"id":1,"titre":"Services Web Avancés","enseignant":"Dr. Somda","volumeHoraire":36,"actif":true}'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 118
+
+{
+  "id": 1,
+  "titre": "Services Web Avancés",
+  "enseignant": "Dr. Somda",
+  "volumeHoraire": 36,
+  "actif": true
+}
+
+==================== 3. PUT incomplet - champ 'actif' manquant (400 Bad Request) ====================
+$ curl -s -i -X PUT "http://localhost:3000/api/cours/1" -H "Content-Type: application/json" -d '{"titre":"Services Web Avancés","enseignant":"Dr. Somda","volumeHoraire":36}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Content-Length: 169
+
+{
+  "error": "Données du cours invalides (PUT exige tous les champs)",
+  "timestamp": "2026-12-16T15:40:31",
+  "details": [
+    "Le champ 'actif' est obligatoire"
+  ]
+}
+
+==================== 3. PATCH - JSON Patch RFC 6902 (200 OK) ====================
+$ curl -s -i -X PATCH "http://localhost:3000/api/cours/1" -H "Content-Type: application/json-patch+json" -d '[{"op":"replace","path":"/volumeHoraire","value":40},{"op":"replace","path":"/actif","value":false}]'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 119
+
+{
+  "id": 1,
+  "titre": "Services Web Avancés",
+  "enseignant": "Dr. Somda",
+  "volumeHoraire": 40,
+  "actif": false
+}
+
+==================== 3. PATCH - JSON Merge Patch RFC 7396 (200 OK) ====================
+$ curl -s -i -X PATCH "http://localhost:3000/api/cours/1" -H "Content-Type: application/merge-patch+json" -d '{"actif":true}'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 118
+
+{
+  "id": 1,
+  "titre": "Services Web Avancés",
+  "enseignant": "Dr. Somda",
+  "volumeHoraire": 40,
+  "actif": true
+}
+
+==================== 4. Ressource inexistante (404 Not Found) ====================
+$ curl -s -i http://localhost:3000/api/cours/999
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Content-Length: 72
+
+{
+  "error": "Cours non trouvé",
+  "timestamp": "2026-12-16T15:40:31"
+}
+
+==================== 4. JSON invalide (400 Bad Request) ====================
+$ curl -s -i -X POST "http://localhost:3000/api/cours" -H "Content-Type: application/json" -d '{"titre":"Oups","enseignant": }'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Content-Length: 109
+
+{
+  "error": "JSON invalide : le corps de la requête est mal formé",
+  "timestamp": "2026-12-16T15:40:31"
+}
+
+==================== 4. Suppression réussie (204 No Content) ====================
+$ curl -s -i -X DELETE http://localhost:3000/api/cours/3
+HTTP/1.1 204 No Content
+
+
+
+==================== 4. Suppression d'un cours déjà supprimé (404 Not Found) ====================
+$ curl -s -i -X DELETE http://localhost:3000/api/cours/3
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Content-Length: 72
+
+{
+  "error": "Cours non trouvé",
+  "timestamp": "2026-12-16T15:40:31"
+}
+
+==================== 5. Bonus - Validation métier volumeHoraire > 0 (400 Bad Request) ====================
+$ curl -s -i -X POST "http://localhost:3000/api/cours" -H "Content-Type: application/json" -d '{"titre":"Cours vide","enseignant":"Dr. Somda","volumeHoraire":0,"actif":true}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Content-Length: 171
+
+{
+  "error": "Données du cours invalides",
+  "timestamp": "2026-12-16T15:40:31",
+  "details": [
+    "'volumeHoraire' doit être un entier strictement positif (> 0)"
+  ]
+}
+
+==================== 5. Bonus - Pagination (page 1, 2 éléments par page) ====================
+$ curl -s -i http://localhost:3000/api/cours?page=1&size=2
+HTTP/1.1 200 OK
+X-Total-Count: 3
+X-Total-Pages: 2
+X-Page: 1
+X-Page-Size: 2
+Link: </api/cours?size=2&page=1>; rel="first", </api/cours?size=2&page=2>; rel="last", </api/cours?size=2&page=2>; rel="next"
+Content-Type: application/json; charset=utf-8
+Content-Length: 281
+
+[
+  {
+    "id": 1,
+    "titre": "Services Web Avancés",
+    "enseignant": "Dr. Somda",
+    "volumeHoraire": 40,
+    "actif": true
+  },
+  {
+    "id": 2,
+    "titre": "Bases de données avancées",
+    "enseignant": "Dr. Ouédraogo",
+    "volumeHoraire": 36,
+    "actif": true
+  }
+]
