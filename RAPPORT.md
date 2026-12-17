@@ -2,7 +2,9 @@
 
 **Université Joseph Ki-Zerbo – M1 Informatique – Services Web**\
 **Enseignant :** Dr SOMDA\
-**Étudiant(e) :** BANHORO Basséri Arcélia — **Matricule :** N00124720232 && **TANOU Ahmadou Nouridine — **Matricule :** N01551120231
+**Étudiants :**\
+BANHORO Basséri Arcélia — Matricule : N00124720232\
+TANOU Ahmadou Nouridine — Matricule : N01551120231\
 **Date :** décembre 2026
 
 ---
@@ -74,6 +76,8 @@ Le *cours* est la seule ressource métier du sujet. Il est identifié de façon 
 | Modifier partiellement | **PATCH** | `/api/cours/{id}` | JSON Patch (`application/json-patch+json`) | 200 OK | 400, 404, 409, 415 |
 | Supprimer un cours | **DELETE** | `/api/cours/{id}` | — | **204 No Content** | 400, 404 |
 
+<figure><img src="docs/captures/01-swagger-routes.png" alt="Les 6 routes du tableau, exposées par l'API (Swagger UI, http://localhost:3000/api-docs)"><figcaption>Capture 1 – Les 6 routes du tableau, exposées par l'API (Swagger UI, http://localhost:3000/api-docs)</figcaption></figure>
+
 ### 2.3 Justification des choix REST
 
 1. **Les URI désignent des ressources, pas des actions.** On utilise des noms (`/api/cours`) et jamais des verbes (`/api/creerCours`, `/api/supprimerCours?id=1`). L'action est portée par **le verbe HTTP**. Une même URI (`/api/cours/1`) sert donc à lire, remplacer, modifier et supprimer.
@@ -126,6 +130,8 @@ Content-Type: application/json; charset=utf-8
 
 ✔ Code obtenu : **201 Created**. Le serveur attribue l'`id` 4 et indique l'URI de la ressource créée dans `Location`.
 
+<figure><img src="docs/captures/03-post-201.png" alt="POST /api/cours dans Swagger : réponse 201 Created"><figcaption>Capture 2 – POST /api/cours dans Swagger : réponse 201 Created</figcaption></figure>
+
 ### 3.2 Consultation (GET) → 200 OK
 
 ```http
@@ -148,6 +154,10 @@ Content-Type: application/json; charset=utf-8
 ```
 
 ✔ Code obtenu : **200 OK**. Le cours créé en 3.1 apparaît bien dans la liste.
+
+<figure><img src="docs/captures/04-get-liste-200.png" alt="GET /api/cours dans Swagger : réponse 200 OK, le cours n° 4 créé juste avant est présent"><figcaption>Capture 3 – GET /api/cours dans Swagger : réponse 200 OK, le cours n° 4 créé juste avant est présent</figcaption></figure>
+
+<figure><img src="docs/captures/02-navigateur-get.png" alt="GET /api/cours ouvert directement dans le navigateur (au démarrage du serveur : les 3 cours initiaux)"><figcaption>Capture 4 – GET /api/cours ouvert directement dans le navigateur (au démarrage du serveur : les 3 cours initiaux)</figcaption></figure>
 
 Lecture d'un seul cours : `GET /api/cours/1` → **200 OK** avec l'objet du cours n° 1.
 
@@ -189,6 +199,10 @@ HTTP/1.1 400 Bad Request
 }
 ```
 
+<figure><img src="docs/captures/05-put-200.png" alt="PUT /api/cours/1 avec tous les champs : 200 OK"><figcaption>Capture 5 – PUT /api/cours/1 avec tous les champs : 200 OK</figcaption></figure>
+
+<figure><img src="docs/captures/06-put-incomplet-400.png" alt="PUT /api/cours/1 sans le champ « actif » : 400 Bad Request"><figcaption>Capture 6 – PUT /api/cours/1 sans le champ « actif » : 400 Bad Request</figcaption></figure>
+
 L'`id` est facultatif dans le corps. S'il est présent, il doit être égal à celui de l'URI, sinon le serveur renvoie 400 : l'URI reste la seule référence de l'identité de la ressource.
 
 ### 4.2 PATCH – JSON Patch (RFC 6902)
@@ -210,6 +224,8 @@ HTTP/1.1 200 OK
 ```
 
 ✔ **Modification partielle uniquement** : seuls `volumeHoraire` et `actif` changent. `titre` et `enseignant` restent intacts.
+
+<figure><img src="docs/captures/07-patch-200.png" alt="PATCH /api/cours/1 en JSON Patch : 200 OK, seuls volumeHoraire et actif ont changé"><figcaption>Capture 7 – PATCH /api/cours/1 en JSON Patch : 200 OK, seuls volumeHoraire et actif ont changé</figcaption></figure>
 
 Comportements mis en place, conformes à la RFC 6902 :
 
@@ -299,6 +315,12 @@ HTTP/1.1 400 Bad Request
 
 Le `timestamp` suit exactement le format du sujet (`AAAA-MM-JJTHH:MM:SS`). Pour les erreurs de validation, un champ facultatif `details` liste toutes les erreurs détectées, pour que le client puisse les corriger en une seule fois.
 
+<figure><img src="docs/captures/08-get-404.png" alt="GET /api/cours/999 : 404 Not Found avec le message JSON standard"><figcaption>Capture 8 – GET /api/cours/999 : 404 Not Found avec le message JSON standard</figcaption></figure>
+
+<figure><img src="docs/captures/09-post-json-invalide-400.png" alt="POST avec un JSON mal formé : 400 Bad Request"><figcaption>Capture 9 – POST avec un JSON mal formé : 400 Bad Request</figcaption></figure>
+
+<figure><img src="docs/captures/10-delete-204.png" alt="DELETE /api/cours/3 : 204 No Content (pas de corps de réponse)"><figcaption>Capture 10 – DELETE /api/cours/3 : 204 No Content (pas de corps de réponse)</figcaption></figure>
+
 Une suppression réussie renvoie **204 sans corps**. Une seconde suppression du même cours renvoie **404**. DELETE reste idempotent : l'état du serveur est identique après le premier et le second appel, seul le code de réponse change.
 
 ---
@@ -337,6 +359,8 @@ HTTP/1.1 400 Bad Request
 }
 ```
 
+<figure><img src="docs/captures/11-validation-400.png" alt="POST avec volumeHoraire = 0 : 400 Bad Request (validation métier)"><figcaption>Capture 11 – POST avec volumeHoraire = 0 : 400 Bad Request (validation métier)</figcaption></figure>
+
 ### 6.2 Pagination (et filtre)
 
 `GET /api/cours?page={n}&size={k}` : `page` commence à 1 (par défaut 1), `size` vaut 10 par défaut et 100 au maximum. Un filtre `?actif=true|false` est aussi disponible.
@@ -360,6 +384,8 @@ Link: </api/cours?size=2&page=1>; rel="first", </api/cours?size=2&page=2>; rel="
 
 L'en-tête `Link` (RFC 8288) donne directement les URI des pages suivante, précédente, première et dernière (principe HATEOAS).
 
+<figure><img src="docs/captures/12-pagination-200.png" alt="GET /api/cours?page=1&size=2 : 2 cours et en-têtes de pagination (x-total-count, link)"><figcaption>Capture 12 – GET /api/cours?page=1&size=2 : 2 cours et en-têtes de pagination (x-total-count, link)</figcaption></figure>
+
 ---
 
 ## 7. Tests et validation
@@ -371,6 +397,7 @@ Trois niveaux de tests, tous au vert :
 | **Tests automatisés** (`npm test`, `test/cours.test.js`) | 30 tests couvrant les parties 2 à 5 | **30 / 30 réussis** |
 | **Postman** (`postman/TP-REST-Cours.postman_collection.json`) | 19 requêtes organisées par partie, 44 assertions | **44 / 44 réussies** (exécution Newman) |
 | **curl** (`scripts/demo-curl.sh`) | 13 scénarios commentés | Sortie dans `docs/demo-curl-output.txt` |
+| **Captures d'écran** (`docs/captures/`) | 12 captures réelles de Swagger et du navigateur, insérées dans ce rapport | Tous les codes attendus obtenus |
 | **Swagger UI** (`http://localhost:3000/api-docs`) | Contrat OpenAPI 3 (`openapi.yaml`) testable dans le navigateur | Documentation de toutes les routes, schémas et erreurs |
 
 Extrait de `npm test` (détail complet dans `docs/resultats-tests.txt`) :
@@ -424,5 +451,5 @@ tpServicesWeb/
 ├── postman/                      collection Postman (19 requêtes, 44 assertions)
 ├── scripts/demo-curl.sh          démonstration curl
 ├── scripts/build-postman.js      générateur de la collection Postman
-└── docs/                         sorties réelles (curl, tests)
+└── docs/                         sorties réelles (curl, tests) et captures d'écran (docs/captures/)
 ```
