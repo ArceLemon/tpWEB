@@ -33,6 +33,7 @@
   ✔ filtre actif=false
   ✔ paramètres invalides -> 400
 ✔ Partie 5 – Bonus : pagination
-ℹ tests 30
-ℹ pass 30
+✔ Persistance : les cours sont conservés dans le fichier JSON après redémarrage
+ℹ tests 31
+ℹ pass 31
 ℹ fail 0

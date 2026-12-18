@@ -234,3 +234,25 @@ describe('Partie 5 – Bonus : pagination', () => {
     assertError(await request(app).get('/api/cours?actif=peut-etre'), 400);
   });
 });
+
+test('Persistance : les cours sont conservés dans le fichier JSON après redémarrage', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'cours-'));
+  const file = path.join(dir, 'data', 'cours.json');
+  try {
+    const avant = new CoursStore(undefined, { file });
+    const cree = avant.create({ titre: 'Réseaux', enseignant: 'Dr. Test', volumeHoraire: 20, actif: true });
+    avant.replace(1, { ...avant.findById(1), titre: 'Modifié' });
+    avant.delete(2);
+    avant.delete(cree.id);
+
+    const apres = new CoursStore(undefined, { file });
+    assert.deepEqual(apres.findAll(), avant.findAll());
+    assert.equal(apres.findById(1).titre, 'Modifié');
+    // Un id supprimé n'est jamais réattribué, même après redémarrage.
+    assert.equal(apres.create({ titre: 'Nouveau' }).id, cree.id + 1);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

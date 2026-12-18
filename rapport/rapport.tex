@@ -1,0 +1,553 @@
+% ============================================================
+%  Rapport du TP REST - M1 Informatique - Services Web
+%  Compilation : pdflatex rapport.tex   (a lancer 2 fois)
+% ============================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---------- MEMBRES DU GROUPE : A COMPLETER ICI ----------
+\newcommand{\etudiantA}{BANHORO Basséri Arcélia}
+\newcommand{\matriculeA}{N00124720232}
+\newcommand{\etudiantB}{TANOU Ahmadou Nouridine}
+\newcommand{\matriculeB}{N01551120231}
+\newcommand{\etudiantC}{\acompleter{Nom et prénom (3)}}
+\newcommand{\matriculeC}{\acompleter{Matricule}}
+\newcommand{\etudiantD}{\acompleter{Nom et prénom (4)}}
+\newcommand{\matriculeD}{\acompleter{Matricule}}
+\newcommand{\acompleter}[1]{\textcolor{red}{#1}}
+% ---------------------------------------------------------
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.3cm,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{array,tabularx,booktabs}
+\usepackage{amssymb}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{images/}}
+\hypersetup{pdftitle={TP - Conception et utilisation d'un service REST}}
+
+% ---------- Couleurs et mise en forme ----------
+\definecolor{bleu}{HTML}{0B4F79}
+\definecolor{fond}{HTML}{F3F6F9}
+\definecolor{vert}{HTML}{1B7F3B}
+
+\makeatletter
+% Titres : "Partie 1 -- ..." avec un trait en dessous
+\newcommand{\titretrait}[1]{#1\nobreak\vskip 3pt\hrule height 0.6pt}
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-12pt}{10pt}%
+  {\normalfont\Large\bfseries\raggedright\color{bleu}\titretrait}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-12pt}{4pt}%
+  {\normalfont\large\bfseries\raggedright\color{bleu}}}
+\renewcommand{\@seccntformat}[1]{%
+  \ifnum\pdfstrcmp{#1}{section}=0 Partie \thesection{} --\ \else\csname the#1\endcsname\quad\fi}
+% Legende d'une figure qui reste exactement a sa place
+\newcommand{\legende}[1]{\def\@captype{figure}\caption{#1}}
+\makeatother
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.3}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small TP -- Service REST}
+\rhead{\small M1 Informatique -- UJKZ}
+\cfoot{\thepage}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ok}{\textcolor{vert}{\checkmark}}
+
+% Encadre "Ce qui est demande"
+\newtcolorbox{demande}{colback=bleu!5,colframe=bleu,
+  boxrule=0pt,leftrule=3pt,arc=0pt,
+  before upper={\textbf{\textcolor{bleu}{Ce qui est demandé}}\par\smallskip}}
+% Encadre "A retenir"
+\newtcolorbox{retenir}{colback=vert!6,colframe=vert,
+  boxrule=0pt,leftrule=3pt,arc=0pt}
+% Cadre pour le code
+\newtcolorbox{bloc}{colback=fond,colframe=black!15,boxrule=0.4pt,arc=2pt,
+  left=6pt,right=6pt,top=0pt,bottom=0pt,fontupper=\small}
+
+\newcommand{\capture}[3][0.8]{%
+  \begin{center}\begin{minipage}{\linewidth}\centering
+  \setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=#1\linewidth]{#2}}
+  \legende{#3}\end{minipage}\end{center}}
+
+\frenchsetup{StandardItemLabels=true}
+\emergencystretch=3em
+
+\begin{document}
+
+% ============================================================
+%  PAGE DE GARDE
+% ============================================================
+\begin{titlepage}
+\centering
+\begin{minipage}[c]{0.45\linewidth}\raggedright
+  \includegraphics[height=3.6cm]{logo-ujkz}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\linewidth}\raggedleft
+  \includegraphics[height=3cm]{logo-ufr-sea}
+\end{minipage}
+
+\vspace{0.8cm}
+{\large\bfseries Université Joseph KI-ZERBO\par}
+{UFR Sciences Exactes et Appliquées (UFR/SEA)\par}
+\vspace{0.2cm}
+{Master 1 Informatique -- Module : Services Web\par}
+
+\vspace{2.2cm}
+{\color{bleu}\rule{\linewidth}{1.5pt}\par}
+\vspace{0.5cm}
+{\LARGE\bfseries\color{bleu} Rapport de travaux pratiques\par}
+\vspace{0.4cm}
+{\Large Conception et utilisation d'un service REST\par}
+\vspace{0.2cm}
+{\large API de gestion de cours universitaires\par}
+\vspace{0.4cm}
+{\color{bleu}\rule{\linewidth}{1.5pt}\par}
+
+\vspace{1.8cm}
+{\large\bfseries Membres du groupe\par}
+\vspace{0.3cm}
+\begin{tabular}{ll}
+\toprule
+\textbf{Nom et prénom} & \textbf{Matricule} \\
+\midrule
+\etudiantA & \matriculeA \\
+\etudiantB & \matriculeB \\
+\etudiantC & \matriculeC \\
+\etudiantD & \matriculeD \\
+\bottomrule
+\end{tabular}
+
+\vspace{1.5cm}
+{\large \textbf{Enseignant :} Dr SOMDA\par}
+\vfill
+{Décembre 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section*{Introduction}
+\addcontentsline{toc}{section}{Introduction}
+% ============================================================
+
+Dans ce TP, nous avons créé une API REST qui permet de gérer des cours
+universitaires. Avec cette API, on peut lister, lire, créer, modifier et
+supprimer des cours. Ensuite, nous l'avons testée pour vérifier que chaque
+demande reçoit la bonne réponse.
+
+Voici un exemple de cours, tel qu'il est donné dans le sujet :
+
+\begin{bloc}\begin{verbatim}
+{
+  "id": 1,
+  "titre": "Services Web",
+  "enseignant": "Dr. Somda",
+  "volumeHoraire": 30,
+  "actif": true
+}
+\end{verbatim}
+\end{bloc}
+
+\textbf{Les outils que nous avons utilisés} font partie de ceux proposés dans le sujet :
+
+\begin{tabularx}{\linewidth}{>{\bfseries}l X}
+\toprule
+Outil & À quoi il nous a servi \\
+\midrule
+Node.js / Express & Écrire l'API \\
+Swagger / OpenAPI & Afficher la documentation de l'API et l'essayer dans le navigateur \\
+Postman & Tester toutes les requêtes et vérifier les réponses \\
+curl & Envoyer les mêmes requêtes depuis le terminal \\
+\bottomrule
+\end{tabularx}
+
+Les cours sont enregistrés dans un fichier JSON (\code{data/cours.json}). Ils
+sont donc conservés quand on arrête le serveur. Au premier démarrage, l'API
+contient trois cours d'exemple.
+
+\textbf{Organisation du rapport.} Le rapport suit l'ordre du sujet, de la
+partie~1 à la partie~5. Chaque partie commence par un rappel de ce qui est
+demandé, puis montre notre réponse et le résultat obtenu. Les tests Postman
+sont regroupés à la fin.
+
+\newpage
+% ============================================================
+\section{Modélisation REST}
+% ============================================================
+
+\begin{demande}
+Identifier les ressources, définir les URI, associer les verbes HTTP.\\
+\textbf{Livrable :} le tableau complété et la justification des choix.
+\end{demande}
+
+\subsection{Les ressources}
+
+Une ressource est un élément que l'API permet de manipuler. Ici, la ressource
+est le \textbf{cours}. Elle se présente sous deux formes :
+
+\begin{itemize}[nosep]
+  \item \textbf{la liste des cours}, à l'adresse \code{/api/cours} ;
+  \item \textbf{un seul cours}, à l'adresse \code{/api/cours/\{id\}}, où
+        \code{\{id\}} est le numéro du cours.
+\end{itemize}
+
+\subsection{Le tableau complété}
+
+\begin{center}
+\begin{tabular}{l>{\bfseries}l l l}
+\toprule
+\textbf{Action} & Méthode & \textbf{URI} & \textbf{Code si tout va bien} \\
+\midrule
+Lister les cours       & GET    & \code{/api/cours}        & 200 OK \\
+Lire un cours          & GET    & \code{/api/cours/\{id\}} & 200 OK \\
+Créer un cours         & POST   & \code{/api/cours}        & 201 Created \\
+Modifier un cours      & PUT    & \code{/api/cours/\{id\}} & 200 OK \\
+Modifier partiellement & PATCH  & \code{/api/cours/\{id\}} & 200 OK \\
+Supprimer un cours     & DELETE & \code{/api/cours/\{id\}} & 204 No Content \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La capture suivante montre que les six lignes du tableau existent bien dans
+notre API.
+
+\capture[0.88]{swagger-routes}{Les six routes de l'API affichées dans Swagger}
+
+\subsection{Justification des choix}
+
+\begin{enumerate}[itemsep=4pt]
+  \item \textbf{L'adresse contient un nom, pas une action.} Nous écrivons
+        \code{/api/cours} et non \code{/api/creerCours}. C'est le verbe HTTP
+        qui dit ce qu'on veut faire.
+  \item \textbf{Une même adresse sert à plusieurs actions.} Par exemple,
+        \code{/api/cours/1} permet de lire, modifier ou supprimer le cours
+        n\textsuperscript{o}~1, selon le verbe utilisé. Il y a donc peu d'adresses à retenir.
+  \item \textbf{Chaque verbe a un rôle précis :}
+        \begin{itemize}[nosep]
+          \item GET lit les données sans rien changer ;
+          \item POST ajoute un nouveau cours dans la liste ;
+          \item PUT remplace un cours en entier ;
+          \item PATCH change seulement une partie du cours ;
+          \item DELETE supprime le cours.
+        \end{itemize}
+  \item \textbf{On crée sur \code{/api/cours}, sans numéro.} Avant la création,
+        on ne connaît pas encore le numéro du cours. C'est le serveur qui le choisit.
+  \item \textbf{Chaque requête est indépendante.} Le serveur ne garde pas en
+        mémoire ce que le client a demandé avant. Chaque requête contient tout
+        ce qu'il faut pour y répondre.
+  \item \textbf{Les données sont en JSON}, comme dans le sujet. Ce format est
+        facile à lire et il est accepté par presque tous les langages.
+\end{enumerate}
+
+\newpage
+% ============================================================
+\section{Consommation de l'API}
+% ============================================================
+
+\begin{demande}
+Créer un cours avec POST (code attendu : 201), puis consulter la liste avec
+GET (code attendu : 200).
+\end{demande}
+
+\subsection{Création d'un cours (POST)}
+
+Nous envoyons le cours \og Architecture Logicielle \fg{} donné dans le sujet.
+Nous n'envoyons pas d'\code{id}, car c'est le serveur qui le donne.
+
+\capture[0.72]{post-201}{Création d'un cours : le serveur répond 201}
+
+\textbf{Résultat :} \ok{} code \textbf{201 Created}. Le cours a reçu le numéro~4,
+car il y avait déjà trois cours. La réponse contient aussi \code{location: /api/cours/4} :
+c'est l'adresse du nouveau cours.
+
+\subsection{Consultation de la liste (GET)}
+
+\capture[0.66]{get-200}{Liste des cours : le serveur répond 200}
+
+\textbf{Résultat :} \ok{} code \textbf{200 OK}. Le cours \og Architecture Logicielle \fg{}
+que nous venons de créer est bien dans la liste.
+
+\newpage
+% ============================================================
+\section{Mise à jour : PUT et PATCH}
+% ============================================================
+
+\begin{demande}
+Modifier un cours en entier avec PUT (tous les champs sont obligatoires), puis
+en modifier seulement une partie avec PATCH, au format JSON Patch (RFC~6902).
+\end{demande}
+
+\subsection{PUT : remplacer tout le cours}
+
+Avec PUT, on envoie le cours \textbf{complet}. L'ancien cours est remplacé par
+le nouveau.
+
+\capture[.66]{put-200}{PUT avec tous les champs : le serveur répond 200}
+
+\textbf{Résultat :} \ok{} code \textbf{200 OK}. Le titre est devenu
+\og Services Web Avancés \fg{} et le volume horaire est passé de 30 à 36.
+
+\textbf{Et si on oublie un champ ?} Nous avons refait la même requête sans le
+champ \code{actif}. Le serveur refuse et indique le champ qui manque :
+
+\capture[.62]{put-400}{PUT sans le champ \og actif \fg{} : le serveur répond 400}
+
+\subsection{PATCH : modifier une partie du cours}
+
+Avec PATCH, on envoie seulement \textbf{la liste des changements}. Chaque
+changement contient :
+
+\begin{itemize}[nosep]
+  \item \code{op} : l'opération à faire (ici \code{replace}, c'est-à-dire remplacer) ;
+  \item \code{path} : le champ à changer ;
+  \item \code{value} : la nouvelle valeur.
+\end{itemize}
+
+\capture[.58]{patch-200}{PATCH sur deux champs : le serveur répond 200}
+
+\textbf{Résultat :} \ok{} code \textbf{200 OK}. Le volume horaire est passé à 40
+et \code{actif} à \code{false}. Le titre et l'enseignant n'ont pas changé.
+
+Trois points importants dans notre PATCH :
+\begin{itemize}[nosep]
+  \item si un des changements est incorrect, \textbf{aucun} n'est appliqué ;
+  \item le numéro (\code{id}) d'un cours ne peut pas être modifié ;
+  \item la requête doit avoir le type \code{application/json-patch+json}, comme
+        dans le sujet. Avec \code{application/json}, le serveur répond 415.
+\end{itemize}
+
+\subsection{La différence entre PUT et PATCH}
+
+\begin{tabularx}{\linewidth}{>{\bfseries}l X X}
+\toprule
+Question & \textbf{PUT} & \textbf{PATCH} \\
+\midrule
+Que fait-il ? & Il remplace tout le cours & Il change une partie du cours \\
+Qu'envoie-t-on ? & Le cours complet & Seulement les changements \\
+Si un champ manque ? & Erreur 400 & Le champ garde sa valeur \\
+Quand l'utiliser ? & Pour un formulaire où l'on modifie tout
+                   & Pour changer un ou deux champs \\
+\bottomrule
+\end{tabularx}
+
+\begin{retenir}
+\textbf{À retenir :} PUT remplace tout, PATCH corrige une partie.
+\end{retenir}
+
+\newpage
+% ============================================================
+\section{Codes HTTP et erreurs}
+% ============================================================
+
+\begin{demande}
+Gérer quatre cas avec le bon code HTTP et renvoyer les erreurs dans un format
+JSON standard.
+\end{demande}
+
+\subsection{Les quatre cas du sujet}
+
+\begin{center}
+\begin{tabular}{l l l c}
+\toprule
+\textbf{Situation} & \textbf{Notre test} & \textbf{Code attendu} & \textbf{Obtenu} \\
+\midrule
+Ressource inexistante & GET \code{/api/cours/999} & 404 Not Found   & \ok{} 404 \\
+JSON invalide         & POST avec un JSON mal écrit & 400 Bad Request & \ok{} 400 \\
+Création réussie      & POST \code{/api/cours}   & 201 Created     & \ok{} 201 \\
+Suppression réussie   & DELETE \code{/api/cours/3} & 204 No Content  & \ok{} 204 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+La création réussie (201) a déjà été montrée dans la partie~2. Voici les trois
+autres cas.
+
+\subsection{Le message d'erreur}
+
+Toutes nos erreurs ont la forme demandée dans le sujet : un champ \code{error}
+qui explique le problème et un champ \code{timestamp} qui donne la date et l'heure.
+
+\textbf{Cours qui n'existe pas (404).} Nous demandons le cours n\textsuperscript{o}~999 :
+
+\capture[.6]{get-404}{Cours inexistant : le serveur répond 404}
+
+\textbf{JSON invalide (400).} Nous envoyons un JSON où la valeur du champ
+\code{enseignant} est absente :
+
+\capture[.6]{json-400}{JSON mal écrit : le serveur répond 400}
+
+\subsection{La suppression}
+
+\capture[.6]{delete-204}{Suppression du cours n\textsuperscript{o} 3 : le serveur répond 204}
+
+Le code 204 veut dire que la suppression a réussi et qu'il n'y a rien à
+renvoyer. Si on supprime le même cours une deuxième fois, le serveur répond
+404, car le cours n'existe plus.
+
+\subsection{Les autres erreurs gérées}
+
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Code} & \textbf{Quand ?} \\
+\midrule
+400 & Un champ manque, une valeur est incorrecte, ou le numéro du cours n'est pas un nombre \\
+409 & Un PATCH vérifie une valeur (opération \code{test}) et cette valeur n'est pas la bonne \\
+415 & Les données envoyées ne sont pas du type attendu \\
+500 & Un problème inattendu arrive dans le serveur \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+% ============================================================
+\section{Bonus}
+% ============================================================
+
+\begin{demande}
+Choisir au moins un bonus : la validation métier (\code{volumeHoraire > 0}) ou
+la pagination. \textbf{Nous avons fait les deux.}
+\end{demande}
+
+\subsection{Validation métier}
+
+Un cours ne peut pas durer 0 heure ou moins. L'API vérifie donc que
+\code{volumeHoraire} est un nombre entier plus grand que 0. Cette règle
+s'applique avec POST, PUT et PATCH.
+
+\capture[0.7]{validation-400}{Un volume horaire de 0 est refusé avec le code 400}
+
+L'API vérifie aussi que le titre et l'enseignant ne sont pas vides et que
+\code{actif} vaut \code{true} ou \code{false}.
+
+\subsection{Pagination}
+
+Quand il y a beaucoup de cours, il vaut mieux les afficher page par page. On
+utilise deux paramètres dans l'adresse :
+
+\begin{itemize}[nosep]
+  \item \code{page} : le numéro de la page (1 par défaut) ;
+  \item \code{size} : le nombre de cours par page (10 par défaut, 100 au maximum).
+\end{itemize}
+
+Exemple : \code{GET /api/cours?page=1\&size=2} affiche les deux premiers cours.
+
+\capture[0.86]{pagination-200}{Première page avec deux cours par page}
+
+En bas de la capture, \code{x-total-count: 3} donne le nombre total de cours et
+\code{x-total-pages: 2} le nombre de pages. Nous avons mis ces informations
+dans les en-têtes de la réponse. Ainsi, la réponse reste une simple liste de
+cours.
+
+\newpage
+% ============================================================
+\section*{Vérification avec Postman}
+\addcontentsline{toc}{section}{Vérification avec Postman}
+% ============================================================
+
+Nous avons préparé une collection Postman de \textbf{19 requêtes}, rangées selon
+les parties du sujet. Pour chaque requête, Postman vérifie automatiquement le
+code et le contenu de la réponse.
+
+\capture[0.72]{postman-bilan}{Bilan Postman : 44 vérifications réussies, 0 échec}
+
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth]{postman-1}
+  \legende{Parties 2 et 3 : POST, GET et PUT}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth]{postman-2}
+  \legende{Parties 3 et 4 : PATCH et cours inexistant}
+\end{minipage}
+
+\newpage
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth]{postman-3}
+  \legende{Parties 4 et 5 : erreurs, suppression et validation}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\vspace{0pt}
+  \centering
+  \includegraphics[width=\linewidth]{postman-4}
+  \legende{Partie 5 : validation, pagination et filtre}
+\end{minipage}
+
+\medskip
+Le mot \code{PASS} en vert veut dire que la vérification est réussie. Les codes
+400, 404, 409 et 415 ne sont pas des échecs : dans ces tests, nous envoyons
+exprès une mauvaise requête pour vérifier que l'API la refuse.
+
+Nous avons aussi écrit \textbf{31 tests automatiques} pour le code. Ils se
+lancent avec la commande \code{npm test} et ils réussissent tous.
+
+% ============================================================
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+% ============================================================
+
+Nous avons réalisé toutes les parties du sujet, ainsi que les deux bonus.
+L'API permet de gérer des cours et renvoie les codes HTTP demandés.
+
+Ce TP montre surtout trois choses :
+\begin{itemize}[nosep]
+  \item dans une API REST, l'adresse désigne la ressource et le verbe désigne l'action ;
+  \item PUT remplace tout un cours, alors que PATCH en change une partie ;
+  \item un bon code HTTP et un message clair aident à comprendre une erreur.
+\end{itemize}
+
+Pour aller plus loin, on pourrait utiliser une vraie base de données et demander
+une connexion avant de modifier les cours.
+
+\newpage
+% ============================================================
+\section*{Annexe : lancer le projet}
+\addcontentsline{toc}{section}{Annexe : lancer le projet}
+% ============================================================
+
+Il faut avoir Node.js (version 18 ou plus). Dans le dossier du projet, taper :
+
+\begin{bloc}\begin{verbatim}
+npm install      (une seule fois, pour installer les bibliothèques)
+npm start        (pour démarrer l'API)
+\end{verbatim}
+\end{bloc}
+
+Ensuite, ouvrir dans le navigateur :
+\begin{itemize}[nosep]
+  \item la liste des cours : \url{http://localhost:3000/api/cours}
+  \item la page Swagger : \url{http://localhost:3000/api-docs}
+\end{itemize}
+
+\textbf{Pour revenir aux trois cours de départ :} il faut arrêter l'API, supprimer
+le fichier \code{data/cours.json}, puis relancer \code{npm start}.
+
+\textbf{Les principaux fichiers du projet :}
+
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Fichier ou dossier} & \textbf{Rôle} \\
+\midrule
+\code{src/routes/cours.js} & Les six actions du tableau de la partie 1 \\
+\code{src/validation.js}   & Les règles à respecter pour un cours \\
+\code{src/errors.js}       & Le format des messages d'erreur \\
+\code{src/store.js}        & L'enregistrement des cours dans le fichier JSON \\
+\code{src/app.js}, \code{src/server.js} & La préparation et le démarrage du serveur \\
+\code{openapi.yaml}        & La description de l'API pour Swagger \\
+\code{postman/}            & La collection à importer dans Postman \\
+\code{scripts/demo-curl.sh} & Les mêmes requêtes avec curl \\
+\code{test/}               & Les tests automatiques \\
+\bottomrule
+\end{tabularx}
+
+\end{document}

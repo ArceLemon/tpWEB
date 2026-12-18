@@ -37,7 +37,7 @@ L'objectif est de concevoir puis d'utiliser une **API REST de gestion de cours u
 | Format d'échange | **JSON** (`application/json`) | Format standard du Web, lisible par l'humain |
 | PATCH | **JSON Patch – RFC 6902** (`fast-json-patch`) + **JSON Merge Patch – RFC 7396** | Le sujet impose la RFC 6902 ; la RFC 7396 est ajoutée pour comparaison |
 | Documentation | **OpenAPI 3 / Swagger UI** (`/api-docs`) | Contrat d'interface lisible et testable depuis le navigateur |
-| Persistance | Mémoire (Map) avec 3 cours initiaux | Suffisant pour le TP ; aucune base à installer |
+| Persistance | Fichier JSON (`data/cours.json`) avec 3 cours initiaux | Données conservées au redémarrage ; aucune base à installer |
 | Tests | `node:test` + `supertest`, collection **Postman**, script **curl** | Les trois outils de test demandés par le sujet |
 
 **Architecture du code** (séparation des responsabilités) :
@@ -48,7 +48,7 @@ src/
 ├── app.js             configuration Express, Swagger, 404, gestionnaire d'erreurs centralisé
 ├── routes/cours.js    contrôleur REST : un handler par couple (verbe, URI)
 ├── validation.js      règles de validation (champs obligatoires, types, volumeHoraire > 0)
-├── store.js           stockage en mémoire (couche d'accès aux données)
+├── store.js           stockage dans un fichier JSON (couche d'accès aux données)
 └── errors.js          format d'erreur standard { error, timestamp }
 ```
 

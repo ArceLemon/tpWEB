@@ -3,7 +3,7 @@
 TP Services Web, M1 Informatique, Université Joseph Ki-Zerbo (Dr SOMDA).
 API REST en **Node.js / Express** : CRUD des cours, PUT vs PATCH (JSON Patch RFC 6902 + JSON Merge Patch RFC 7396), erreurs JSON standard, validation métier et pagination.
 
-➡️ Le compte rendu complet est dans **[RAPPORT.md](RAPPORT.md)** (version PDF : `RAPPORT.pdf`).
+➡️ Le compte rendu complet est dans **[rapport/rapport.pdf](rapport/rapport.pdf)** (source LaTeX : `rapport/rapport.tex`).
 
 ## Démarrage
 
@@ -34,11 +34,11 @@ Erreurs : `{ "error": "Cours non trouvé", "timestamp": "2026-02-20T10:30:00" }`
 ## Tests
 
 ```bash
-npm test                         # 30 tests automatisés (node:test + supertest)
+npm test                         # 31 tests automatisés (node:test + supertest)
 bash scripts/demo-curl.sh        # démonstration curl (serveur démarré)
 ```
 
 **Postman** : *Import* → `postman/TP-REST-Cours.postman_collection.json` → *Run collection* (serveur démarré, 19 requêtes, 44 assertions).
 En ligne de commande : `npx newman run postman/TP-REST-Cours.postman_collection.json`.
 
-Les données sont en mémoire : redémarrer le serveur remet les 3 cours initiaux.
+Les données sont enregistrées dans `data/cours.json` et conservées au redémarrage. Pour revenir aux 3 cours initiaux, arrêter le serveur, supprimer ce fichier, puis relancer.
