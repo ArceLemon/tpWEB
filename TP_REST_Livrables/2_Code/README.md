@@ -3,7 +3,7 @@
 TP Services Web, M1 Informatique, Université Joseph Ki-Zerbo (Dr SOMDA).
 API REST en **Node.js / Express** : CRUD des cours, PUT vs PATCH (JSON Patch RFC 6902 + JSON Merge Patch RFC 7396), erreurs JSON standard, validation métier et pagination.
 
-➡️ Le compte rendu complet est dans **[rapport/rapport.pdf](rapport/rapport.pdf)** (source LaTeX : `rapport/rapport.tex`).
+Le rapport est dans le dossier `1_Rapport` (`rapport.pdf`).
 
 ## Démarrage
 

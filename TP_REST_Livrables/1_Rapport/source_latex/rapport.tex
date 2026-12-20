@@ -9,10 +9,10 @@
 \newcommand{\matriculeA}{N00124720232}
 \newcommand{\etudiantB}{TANOU Ahmadou Nouridine}
 \newcommand{\matriculeB}{N01551120231}
-\newcommand{\etudiantC}{\acompleter{Nom et prénom (3)}}
-\newcommand{\matriculeC}{\acompleter{Matricule}}
-\newcommand{\etudiantD}{\acompleter{Nom et prénom (4)}}
-\newcommand{\matriculeD}{\acompleter{Matricule}}
+\newcommand{\etudiantC}{ZANRE Abasse Dimitri}
+\newcommand{\matriculeC}{N00137220231}
+\newcommand{\etudiantD}{SAWADOGO Mussouna}
+\newcommand{\matriculeD}{N00099820221}
 \newcommand{\acompleter}[1]{\textcolor{red}{#1}}
 % ---------------------------------------------------------
 
@@ -34,17 +34,15 @@
 \hypersetup{pdftitle={TP - Conception et utilisation d'un service REST}}
 
 % ---------- Couleurs et mise en forme ----------
-\definecolor{bleu}{HTML}{0B4F79}
-\definecolor{fond}{HTML}{F3F6F9}
-\definecolor{vert}{HTML}{1B7F3B}
+\definecolor{fond}{HTML}{F5F5F5}
 
 \makeatletter
 % Titres : "Partie 1 -- ..." avec un trait en dessous
 \newcommand{\titretrait}[1]{#1\nobreak\vskip 3pt\hrule height 0.6pt}
 \renewcommand{\section}{\@startsection{section}{1}{0pt}{-12pt}{10pt}%
-  {\normalfont\Large\bfseries\raggedright\color{bleu}\titretrait}}
+  {\normalfont\Large\bfseries\raggedright\titretrait}}
 \renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-12pt}{4pt}%
-  {\normalfont\large\bfseries\raggedright\color{bleu}}}
+  {\normalfont\large\bfseries\raggedright}}
 \renewcommand{\@seccntformat}[1]{%
   \ifnum\pdfstrcmp{#1}{section}=0 Partie \thesection{} --\ \else\csname the#1\endcsname\quad\fi}
 % Legende d'une figure qui reste exactement a sa place
@@ -61,15 +59,15 @@
 \cfoot{\thepage}
 
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\ok}{\textcolor{vert}{\checkmark}}
+\newcommand{\ok}{\checkmark}
 
 % Encadre "Ce qui est demande"
-\newtcolorbox{demande}{colback=bleu!5,colframe=bleu,
-  boxrule=0pt,leftrule=3pt,arc=0pt,
-  before upper={\textbf{\textcolor{bleu}{Ce qui est demandé}}\par\smallskip}}
+\newtcolorbox{demande}{colback=white,colframe=black,
+  boxrule=0.5pt,arc=0pt,
+  before upper={\textbf{Ce qui est demandé}\par\smallskip}}
 % Encadre "A retenir"
-\newtcolorbox{retenir}{colback=vert!6,colframe=vert,
-  boxrule=0pt,leftrule=3pt,arc=0pt}
+\newtcolorbox{retenir}{colback=white,colframe=black,
+  boxrule=0.5pt,arc=0pt}
 % Cadre pour le code
 \newtcolorbox{bloc}{colback=fond,colframe=black!15,boxrule=0.4pt,arc=2pt,
   left=6pt,right=6pt,top=0pt,bottom=0pt,fontupper=\small}
@@ -103,15 +101,15 @@
 {Master 1 Informatique -- Module : Services Web\par}
 
 \vspace{2.2cm}
-{\color{bleu}\rule{\linewidth}{1.5pt}\par}
+{\rule{\linewidth}{1.5pt}\par}
 \vspace{0.5cm}
-{\LARGE\bfseries\color{bleu} Rapport de travaux pratiques\par}
+{\LARGE\bfseries Rapport de travaux pratiques\par}
 \vspace{0.4cm}
 {\Large Conception et utilisation d'un service REST\par}
 \vspace{0.2cm}
 {\large API de gestion de cours universitaires\par}
 \vspace{0.4cm}
-{\color{bleu}\rule{\linewidth}{1.5pt}\par}
+{\rule{\linewidth}{1.5pt}\par}
 
 \vspace{1.8cm}
 {\large\bfseries Membres du groupe\par}
